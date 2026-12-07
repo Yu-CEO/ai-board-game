@@ -202,13 +202,15 @@
 
   /**
    * サイコロを1回振って、あなたの番 → となりの番を進める。
+   * @param {number} [thrownSteps] 「投げるサイコロ」で出た目（無ければここで振って、小さなサイコロを転がす）
    * @returns {Promise<void>}
    */
-  async function playRound() {
+  async function playRound(thrownSteps) {
     setControls(false);
     var you = race.players[0];
-    var steps = root.Race.rollDie(lines, rng);
-    await root.Dice3dView.rollTo(steps);
+    var steps = thrownSteps || root.Race.rollDie(lines, rng);
+    if (thrownSteps) { root.Dice3dView.showFace(steps); }
+    else { await root.Dice3dView.rollTo(steps); }
     var from = you.position;
     you.position = root.Race.moveTo(lines, from, steps);
     you.rolls += 1;
@@ -238,8 +240,16 @@
   async function playRivalUntilYourTurn() {
     var rival = race.players[1];
     do {
-      if (!rival.done) { await root.RivalTurn.playRivalTurn(lines, race, rng, redraw); }
+      if (!rival.done) { await root.RivalTurn.playRivalTurn(lines, race, rng, redraw, rivalThrower()); }
     } while (race.players[0].done && !rival.done);
+  }
+
+  /**
+   * となりのサイコロを投げて見せる関数。あなたがゴールしたあと（早送り）や、投げない設定のときは無し。
+   * @returns {?function(number): Promise<void>}
+   */
+  function rivalThrower() {
+    return race.players[0].done ? null : root.RollControl.rivalThrower();
   }
 
   /**
@@ -303,7 +313,10 @@
     wireShareX();
     root.ShareSave.init(lines, function () { return lastShare; });
     document.getElementById("start-btn").addEventListener("click", startGame);
-    document.getElementById("roll-btn").addEventListener("click", playRound);
+    root.RollControl.wire(document.getElementById("roll-btn"), {
+      pick: function () { return root.Race.rollDie(lines, rng); },
+      onRoll: playRound
+    });
     document.getElementById("again-btn").addEventListener("click", function () { showScreen("start"); buildStart(); });
   }
 

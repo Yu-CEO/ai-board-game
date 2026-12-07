@@ -8,6 +8,7 @@ AI は遊んでいるあいだは使っていません。あらかじめ用意�
 
 ## できること
 - お店を絵で選ぶ（パンやさん／おはなやさん／おもちゃやさん）。となりのお店の強さ（やさしい・ふつう・つよい）を選ぶ
+- サイコロは「押している間に振り、離すと盤の上へ投げて3回はねる」（1回押すだけ・Enter・Space でも投げられる。動きを減らす設定・軽い表示では小さなサイコロ）
 - 19マスの立体の盤（手前がスタート・奥がゴール）。サイコロ（1〜3）で進む。★マス（しいれ・ねだん・ならべる・なかよし・オープン・ゴール）には、目が大きくても必ず止まる
 - ★マスの「おしごと」しいれ・ねだん・ならべるは、はやく・ただしくできるほど星が増える（星1〜3）。その場の「もういちど」は1つのミニゲームで1回まで
 - 星でお店が豪華になる（かご・のぼり・ランプ・屋根の金の星）。星の合計3・6・9個で立体の建物が1・2・3階になる
@@ -39,7 +40,8 @@ node --test tests/
 | `stars.js`・`mini_shiire.js`・`mini_nedan.js`・`mini_narabe.js` | 星の計算・もういちど・豪華さ／3つのミニゲームの進め方 |
 | `mini_count.js`・`mini_open.js`・`play_record.js`・`sticker_book.js` | かぞえよう／オープン／さっきの きろく／シールちょう |
 | `lite_mode.js`・`sound.js`・`voice.js` | 軽い表示の判定／効果音（最初は消音）／声（mp3優先・無ければ読み上げ） |
-| `board3d_view.js`・`dice3d_view.js`・`curtain_view.js`・`shop3d_view.js` | 立体の盤・コマ・カメラ／立体のサイコロ／幕／立体のお店 |
+| `board3d_view.js`・`dice3d_view.js`・`curtain_view.js`・`shop3d_view.js` | 立体の盤・コマ・カメラ／小さな立体のサイコロ／幕／立体のお店 |
+| `dice_throw.js`・`dice_path.js`・`throw_input.js`・`roll_control.js` | 長押しで振って離して投げるサイコロの演出／はねる場所・影・回転の計算／その入力（長押し・1回押す・Enter・Space）／投げるか小さなサイコロかの切りかえ |
 | `topic_view.js`・`battle_view.js`・`work_view.js`・`star_meter_view.js`・`small_game_view.js`・`rival_turn.js`・`hud_view.js`・`ui_parts.js` | 画面の各場面と小さな部品 |
 | `ending_view.js`・`shop_svg.js`・`icons.js`・`face_view.js`・`dom_helper.js` | おわりの画面／平らなお店の絵／絵柄／顔の丸／要素づくり |
 | `share_image.js`・`share_save.js`・`share_x.js` | 共有画像（タイプ・お店・なかまだけ）／保存／Xの投稿画面 |

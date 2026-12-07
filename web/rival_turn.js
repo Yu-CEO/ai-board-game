@@ -15,12 +15,15 @@
    * @param {Object} race 遊びの状態
    * @param {function(): number} rng 乱数
    * @param {function(): void} redraw 画面の表示を描き直す関数
+   * @param {?function(number): Promise<void>} throwDie となりのサイコロを投げて見せる関数（無ければ投げない）
    * @returns {Promise<void>}
    */
-  async function playRivalTurn(lines, race, rng, redraw) {
+  async function playRivalTurn(lines, race, rng, redraw, throwDie) {
     var player = race.players[RIVAL_SIDE];
     var from = player.position;
-    player.position = root.Race.moveTo(lines, from, root.Race.rollDie(lines, rng));
+    var steps = root.Race.rollDie(lines, rng);
+    if (throwDie) { await throwDie(steps); }
+    player.position = root.Race.moveTo(lines, from, steps);
     player.rolls += 1;
     await root.Board3dView.hopTo(RIVAL_SIDE, from, player.position);
     redraw();

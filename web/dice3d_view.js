@@ -80,5 +80,5 @@
     button.setAttribute("aria-disabled", String(!enabled));
   }
 
-  root.Dice3dView = { buildDice: buildDice, rollTo: rollTo, setButtonState: setButtonState };
+  root.Dice3dView = { buildDice: buildDice, rollTo: rollTo, showFace: turnTo, setButtonState: setButtonState };
 })(typeof window !== "undefined" ? window : globalThis);

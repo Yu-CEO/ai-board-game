@@ -1,8 +1,8 @@
 /**
  * sound.js：効果音（ブラウザの中で作る音）。最初は消音。右上の「おと」を押すと出る。
- * 主な関数：toggle・isOn・effects（roll・hop・land・stamp・fanfare・sparkle・yay）
+ * 主な関数：toggle・isOn・effects（roll・hop・land・stamp・fanfare・sparkle・yay・shake＝手の中のカタカタ・bounce＝はねる音（だんだん低く小さく）・diceStop＝目が決まった音）
  * 音は Web Audio（ブラウザの音を作る機能）で作る。音のファイルは使わない。急がせる音は作らない。
- * 使うファイル：app.js・dice3d_view.js・board3d_view.js・curtain_view.js
+ * 使うファイル：app.js・dice3d_view.js・dice_throw.js・roll_control.js・board3d_view.js・curtain_view.js
  */
 (function (root) {
   "use strict";
@@ -47,6 +47,13 @@
       tone(1047, 0.45, 0.42, "triangle", 0.1);
     },
     sparkle: function () { [1319, 1568, 1976].forEach(function (frequency, step) { tone(frequency, 0.15, step * 0.12, "sine", 0.07); }); },
+    shake: function () { tone(880, 0.03, 0, "square", 0.035); tone(660, 0.03, 0.06, "square", 0.03); },
+    bounce: function (hopIndex) {
+      var step = hopIndex || 0;   // はねるたびに低く・小さくなる
+      tone(230 - step * 35, 0.09, 0, "sine", 0.16 - step * 0.03);
+      tone(140, 0.07, 0.02, "triangle", 0.09 - step * 0.02);
+    },
+    diceStop: function () { tone(523, 0.1, 0, "triangle", 0.1); tone(784, 0.18, 0.08, "triangle", 0.1); },
     yay: function () { [523, 659, 784, 1047].forEach(function (frequency, step) { tone(frequency, 0.22, step * 0.14, "triangle", 0.1); }); }
   };
 

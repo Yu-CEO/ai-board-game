@@ -30,6 +30,28 @@
 @keyframes open-left { 60% { transform: translateX(0); } to { transform: translateX(-100%); } }
 @keyframes open-right { 60% { transform: translateX(0); } to { transform: translateX(100%); } }
 .confetti { position: absolute; top: -20px; width: 10px; height: 14px; animation: fall 2.3s linear forwards; } @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+/* 投げるサイコロ（第8.1版）：画面全体に重ねる透明の層。大きさ --td は JS が画面の幅の3割（96〜150px）で入れる */
+.td-layer { position: fixed; inset: 0; z-index: 66; pointer-events: none; --td: 120px; --half: 60px; }
+.td-hand { position: absolute; left: 0; top: 0; width: calc(var(--td) * 1.7); height: calc(var(--td) * .55); border-radius: 50%; background: radial-gradient(rgba(244, 162, 89, .5), rgba(244, 162, 89, 0) 70%); transform: translate(-50%, -10%); opacity: 0; transition: opacity .15s; }
+.td-layer.holding .td-hand { opacity: 1; }
+.td-wrap { position: absolute; left: 0; top: 0; width: var(--td); height: var(--td); perspective: 500px; will-change: transform; }
+.td-shake { width: 100%; height: 100%; }
+.td-shake.on { animation: tdshake .16s linear infinite; }
+@keyframes tdshake { 0% { transform: rotate(-7deg) translate(-3px, 1px); } 50% { transform: rotate(7deg) translate(3px, -3px); } 100% { transform: rotate(-7deg) translate(-3px, 1px); } }
+.td-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.td-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 22%; background: #fff; border: 4px solid #3b2f2a; box-shadow: inset 0 -8px 0 #efe4d0; color: #3b2f2a; }
+.td-layer.cpu .td-face { background: #e6f5f0; border-color: #2f6db0; color: #1d4f86; }
+.td-face svg { width: 80%; height: 80%; }
+.td-shadow { position: absolute; left: 0; top: 0; width: var(--td); height: calc(var(--td) * .28); border-radius: 50%; background: rgba(59, 47, 42, .38); opacity: 0; will-change: transform, opacity; }
+.td-num { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0; transform: translate(-50%, -50%); }
+.td-num b { font-size: 68px; line-height: 1; font-weight: 900; color: #b9472f; text-shadow: 3px 3px 0 #fff, -3px -3px 0 #fff, 3px -3px 0 #fff, -3px 3px 0 #fff, 0 6px 10px rgba(59, 47, 42, .25); }
+.td-num span { display: flex; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #fff; }
+.td-num i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #3b2f2a; }
+.td-num.on { animation: tdnum .32s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+@keyframes tdnum { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+.throw-btn:disabled { opacity: .55; }
+.throw-btn { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* 軽い表示：コアが2つ以下・メモリ2GB以下の端末。建物の揺れを止める（紙ふぶきは数を3分の1にする） */
 .lite .shop3d-sway { animation: none; }
 /* 動きを減らす設定：立体の見た目はそのまま、跳ぶ・転がる・幕・紙ふぶき・揺れ・カメラの移動を止めて、結果だけ出す */
@@ -37,4 +59,5 @@
   .shop3d-sway, .token3d.hop .piece, .dice-cube.rolling, .curtain-half, .confetti { animation: none !important; }
   .camera, .token3d, .tile3d, .dice-cube { transition: none !important; }
   .curtain { display: none; }
+  .td-layer { display: none; }
 }
