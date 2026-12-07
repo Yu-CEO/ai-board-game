@@ -34,7 +34,7 @@ function collectStrings(value, out) {
 // 使わなくなった声の行（仕様の一覧）
 const REMOVED_IDS = ["n-shiire", "n-nedan", "t-shiire", "t-nedan", "t-nedan-same", "t-nedan-rev", "n-first", "n-res-win", "n-res-lose", "n-res-draw"];
 // 「id」を文字列のつなぎ合わせで作っている行の前の部分（画面のコードで使われる）
-const DYNAMIC_PREFIXES = ["topic-", "pick-", "join-", "helpjoin-", "hint-", "mate-", "end-", "guest-", "n-num-", "n-star-", "n-aim-", "n-rec-", "n-sres-", "n-shop-", "n-level-", "rv-", "t-"];
+const DYNAMIC_PREFIXES = ["topic-", "pick-", "join-", "helpjoin-", "hint-", "mate-", "end-", "guest-", "n-num-", "n-star-", "n-aim-", "n-rec-", "n-sres-", "n-shop-", "n-level-", "rv-", "t-", "n-lv-up-", "n-lv-shiire", "n-lv-nedan", "n-lv-narabe"];
 
 test("AC-22 データは文字・数字だけ（関数を持たない）で、コードに文が書かれていない", () => {
   const stringsInData = collectStrings([lines, SayLines.SAY_LINES.map((line) => line.text)], []);
@@ -112,7 +112,7 @@ test("AC-28 効果音は最初は消音（おとを押すと出る）", () => {
 
 test("AC-29 おとなの かたへ：説明・星の決まり（やり直しは1回まで）・情報の扱い・声・作り話・リンク。保存・Xはこの中だけ", () => {
   const html = helpers.readWeb("index.html");
-  const adult = html.slice(html.indexOf('<details id="grownup"'), html.indexOf("</details>"));
+  const adult = html.slice(html.indexOf('<details id="grownup"'), html.indexOf("</details>", html.indexOf('<details id="grownup"')));
   ["1つの あそびで1回まで", "AI の音声合成", "AI は使っていません", "作り話です", "https://yu-ceo.github.io/", "ふれること", "情報の あつかい"].forEach((text) => assert.ok(adult.includes(text), text));
   assert.ok(!adult.includes("何度でも"));
   const outside = html.replace(adult, "");

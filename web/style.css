@@ -89,3 +89,18 @@ h2 { font-size: 18px; margin: 18px 0 6px; } h3 { font-size: 16px; margin: 14px 0
 .sheet { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: grid; place-items: center; z-index: 30; } .sheet-body { background: #fff; border-radius: 16px; padding: 12px; max-width: 92vw; } .sheet-body img { max-width: 100%; }
 @keyframes pop { 50% { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ミニゲームのレベル（第9版）。紫の白い字は約6.4:1 */
+:root { --lv: #7650b0; --lv-soft: #ece3fa; }
+.lv-badge { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 8px 1px 6px; border-radius: 999px; background: var(--lv); color: #fff; font-size: 12px; font-weight: 900; vertical-align: middle; }
+.lv-badge i { display: block; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .35); } .lv-badge i.on { background: #fff; }
+.lv-head { margin: 8px 0 0; text-align: center; }
+.lv-up { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; padding: 10px 12px; border-radius: 16px; background: linear-gradient(90deg, var(--lv-soft), #fff4d1); border: 3px solid var(--lv); text-align: left; }
+.lv-box { margin: 14px 0 0; padding: 14px 12px; border-radius: 16px; background: var(--lv-soft); text-align: center; }
+.lv-box .rows { display: grid; gap: 6px; margin: 8px auto 0; max-width: 320px; }
+.lv-box .rows div { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 12px; background: #fff; font-size: 15px; font-weight: 900; text-align: left; }
+.lv-box .rows .lv-badge { margin-left: auto; } .lv-box .up { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--main); color: #fff; font-size: 12px; }
+.lv-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 4px 0; font-size: 13px; font-weight: 900; }
+.basket { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 64px; margin: 8px 0; padding: 8px; border-radius: 16px; background: var(--t-work-soft); }
+.basket-slot { width: 64px; min-height: 64px; border: 3px dashed var(--t-work); border-radius: 16px; background: #fff; padding: 4px; cursor: pointer; } .basket-slot svg { width: 46px; height: 46px; } .basket-slot b { display: none; }
+@media (prefers-reduced-motion: reduce) { .lv-up { animation: none; } }

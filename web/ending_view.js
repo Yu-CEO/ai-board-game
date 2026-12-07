@@ -95,7 +95,7 @@
    * おわりの画面を出す。
    * @param {Object} lines game_lines.js のデータ
    * @param {Object} race 遊びの状態
-   * @param {Object} memory { record（さっきの きろく）, book（シールちょう）, last（このお店の前の星）}
+   * @param {Object} memory { record（さっきの きろく）, book（シールちょう）, last（このお店の前の星）, levels（ミニゲームの段）, ups（今回上がったミニゲーム）}
    * @returns {Object} { typeKey, mateId }（共有に使う3つのうちの2つ）
    */
   function showEnding(lines, race, memory) {
@@ -117,6 +117,7 @@
     host.appendChild(pictures);
     host.appendChild(root.UiParts.lineEl("n-starcmp"));
     host.appendChild(compareTable(lines, race));
+    host.appendChild(root.LevelView.endBox(lines, memory.levels, memory.ups));
     recordParts(lines, memory.last, player.shop.stars).forEach(function (part) { host.appendChild(part); });
     host.appendChild(stickerEl(lines, player, typeKey));
     host.appendChild(root.UiParts.lineEl(isNewSticker && lines.ENDINGS[typeKey].hidden ? "n-sticker-secret-new" : "n-sticker"));

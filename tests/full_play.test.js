@@ -87,3 +87,36 @@ test("AC-21 5つのタイプがそろって出る・となりの星の平均と�
     assert.ok(Math.abs(wins[level] - expectedWin[level]) <= 0.05, `${level} の勝つ割合 ${wins[level]}`);
   });
 });
+
+// 段が上がって星3の出やすさが下がった子（星3が70%→55%）の星の出やすさ [星1, 星2, 星3]（AC-43）
+const KID_AFTER_LEVEL_UP = [0.05, 0.4, 0.55];
+const WIN_GAMES = 600;   // 強さごとの回数
+const WIN_DROP_MAX = 0.17;   // 段が上がっても、勝つ割合が下がってよい幅の上限（17ポイント。ふつうの強さの試算が約14ポイント下がる）
+
+/**
+ * 決まった星の出やすさの子が、となりに勝つ割合（勝ち÷全部の回数）。
+ * @param {string} level となりの強さ
+ * @param {number[]} kidStars 星の出やすさ
+ * @param {number} seedStart 乱数の種の始め
+ * @returns {number}
+ */
+function winRateOf(level, kidStars, seedStart) {
+  let wins = 0;
+  for (let count = 0; count < WIN_GAMES; count += 1) {
+    const game = playGame(level, helpers.makeSeededRng(seedStart + count), { kidStars });
+    if (game.result.result === "win") { wins += 1; }
+  }
+  return wins / WIN_GAMES;
+}
+
+test("AC-43 段が上がって星3が取りにくくなっても、勝つ割合は大きく崩れない（強さごとの試算）", () => {
+  const rates = {};
+  LEVELS.forEach((level, index) => {
+    const before = winRateOf(level, KID_STARS.good, 50000 + index * WIN_GAMES);
+    const after = winRateOf(level, KID_AFTER_LEVEL_UP, 90000 + index * WIN_GAMES);
+    rates[level] = after;
+    assert.ok(before - after <= WIN_DROP_MAX, `${level}：${before} → ${after}`);
+    assert.ok(after > 0.1, `${level} でも勝てることがある`);
+  });
+  assert.ok(rates.easy > rates.normal && rates.normal > rates.strong, "強いほど勝ちにくい");
+});

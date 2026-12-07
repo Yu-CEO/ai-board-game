@@ -42,6 +42,8 @@ node --test tests/
 | `lite_mode.js`・`sound.js`・`voice.js` | 軽い表示の判定／効果音（最初は消音）／声（mp3優先・無ければ読み上げ） |
 | `board3d_view.js`・`dice3d_view.js`・`curtain_view.js`・`shop3d_view.js` | 立体の盤・コマ・カメラ／小さな立体のサイコロ／幕／立体のお店 |
 | `dice_throw.js`・`dice_path.js`・`throw_input.js`・`roll_control.js` | 長押しで振って離して投げるサイコロの演出／はねる場所・影・回転の計算／その入力（長押し・1回押す・Enter・Space）／投げるか小さなサイコロかの切りかえ |
+| `levels.js`・`level_view.js` | ミニゲームの段（レベル1〜3）の計算（星の基準・メモ・値札・棚・上がる条件）／バッジ・「あがったよ！」・おわりの箱 |
+| `shiire_view.js`・`start_view.js` | しいれの画面（レベル2以上はかごが出る）／はじめの画面（選ぶボタン・さっきの きろく・段の並び） |
 | `topic_view.js`・`battle_view.js`・`work_view.js`・`star_meter_view.js`・`small_game_view.js`・`rival_turn.js`・`hud_view.js`・`ui_parts.js` | 画面の各場面と小さな部品 |
 | `ending_view.js`・`shop_svg.js`・`icons.js`・`face_view.js`・`dom_helper.js` | おわりの画面／平らなお店の絵／絵柄／顔の丸／要素づくり |
 | `share_image.js`・`share_save.js`・`share_x.js` | 共有画像（タイプ・お店・なかまだけ）／保存／Xの投稿画面 |

@@ -20,11 +20,13 @@
   }
 
   /**
-   * しいれの結果（品物）をお店に置く。
+   * しいれの結果（品物）をお店に置く。同じ物を2こ買っても、お店の品物は種類ごとに1つ。
    * @param {Object} shop お店
    * @param {string[]} goods 品物のid
    */
-  function doShiire(shop, goods) { shop.goods = goods.slice(); }
+  function doShiire(shop, goods) {
+    shop.goods = goods.filter(function (id, index) { return goods.indexOf(id) === index; });
+  }
 
   /**
    * ねだんの結果（品物ごとのコイン数）をお店に置く。

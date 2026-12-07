@@ -9,9 +9,9 @@
   "use strict";
 
   var lines = root.GameLines;
-  var create = root.DomHelper.create;
   var rng = Math.random;
-  var memory = { record: root.PlayRecord.newRecord(), book: root.StickerBook.newBook(), last: null };
+  var memory = { record: root.PlayRecord.newRecord(), book: root.StickerBook.newBook(), last: null,
+    levels: root.Levels.newLevels(lines), ups: [] };
   var choice = { shop: "pan", level: lines.RIVAL.defaultLevel };
   var race = null;
   var lastShare = null;
@@ -26,72 +26,10 @@
   }
 
   /**
-   * 選ぶボタンの並び（お店・強さ）を作る。選んだものには色だけでなくチェックの形も付く。
-   * @param {string} hostId 入れる場所のid
-   * @param {Object[]} items [{ key, label, sub, svg, line }]
-   * @param {string} current いま選んでいるもの
-   * @param {function(string)} onPick 選んだとき
-   */
-  function buildPicker(hostId, items, current, onPick) {
-    var host = document.getElementById(hostId);
-    host.textContent = "";
-    items.forEach(function (item) {
-      var button = create("button", "pick" + (item.key === current ? " on" : ""));
-      button.type = "button";
-      button.setAttribute("role", "radio");
-      button.setAttribute("aria-checked", String(item.key === current));
-      button.innerHTML = item.svg || "";
-      button.appendChild(create("b", "", item.label));
-      if (item.sub) { button.appendChild(create("small", "", item.sub)); }
-      button.addEventListener("click", function () {
-        onPick(item.key);
-        root.Voice.play(item.line);
-        buildPicker(hostId, items, item.key, onPick);
-      });
-      host.appendChild(button);
-    });
-  }
-
-  /**
-   * はじめの画面を作る。
+   * はじめの画面を作る（中身は start_view.js）。
    */
   function buildStart() {
-    var art = document.getElementById("start-art");
-    var shopInfo = function (type, stage) {
-      var shop = root.ShopState.newShop(type);
-      shop.stage = stage;
-      return root.ShopSvg.shopSvg(lines, shop, [lines.START_VALUE, lines.START_VALUE, lines.START_VALUE], { stage: stage, guests: 0 });
-    };
-    art.innerHTML = shopInfo(choice.shop, 0) + '<span class="arrow" aria-hidden="true">→</span>' + shopInfo(choice.shop, 2);
-    var shopItems = Object.keys(lines.SHOPS).map(function (type) {
-      return { key: type, label: lines.SHOPS[type].name, svg: root.Icons.goodsSvg(lines.SHOPS[type].sign), line: "n-shop-" + type };
-    });
-    var levelItems = Object.keys(lines.RIVAL.levels).map(function (level) {
-      return { key: level, label: lines.RIVAL.levels[level].name, sub: lines.RIVAL.levels[level].sub, line: "n-level-" + level };
-    });
-    buildPicker("shop-picker", shopItems, choice.shop, function (key) { choice.shop = key; buildStart(); });
-    buildPicker("level-picker", levelItems, choice.level, function (key) { choice.level = key; });
-    var rules = document.getElementById("rule-lines");
-    rules.textContent = "";
-    ["n-star-rule", "n-starcmp"].forEach(function (id) { rules.appendChild(root.UiParts.lineEl(id)); });
-    var lineHost = document.getElementById("line-start");
-    lineHost.textContent = "";
-    lineHost.appendChild(root.UiParts.lineEl("n-start"));
-    showLastRecord();
-  }
-
-  /**
-   * 同じお店で遊んだことがあれば、題名の下に「さっきの きろく」（星9つの並び）を出す。
-   */
-  function showLastRecord() {
-    var box = document.getElementById("last-record");
-    var last = root.PlayRecord.findLast(memory.record, choice.shop);
-    box.hidden = !last;
-    box.textContent = "";
-    if (!last) { return; }
-    var total = lines.STAR_GAMES.reduce(function (sum, key) { return sum + (last[key] || 0); }, 0);
-    box.appendChild(create("small", "", "さっきの きろく"));
-    box.appendChild(root.UiParts.starsEl(total, lines.STAR_MAX * lines.STAR_GAMES.length));
+    root.StartView.build(lines, choice, memory, buildStart);
   }
 
   /**
@@ -110,6 +48,7 @@
    */
   function startGame() {
     race = root.Race.newRace(lines, choice.level, choice.shop, rng);
+    race.levels = Object.assign({}, memory.levels);   // 段はゲームの始めに決まり、途中では変わらない
     memory.last = root.PlayRecord.findLast(memory.record, choice.shop);
     showScreen("play");
     root.Board3dView.buildBoard(document.getElementById("board"), lines, [choice.shop, "rival"]);
@@ -267,6 +206,7 @@
    */
   function finishGame() {
     showScreen("end");
+    memory.ups = root.Levels.applyResult(lines, memory.levels, race.players[0].shop.stars);
     var result = root.EndingView.showEnding(lines, race, memory);
     var player = race.players[0];
     lastShare = { typeKey: result.typeKey, shopType: result.shopType, mateId: result.mateId,
@@ -318,6 +258,10 @@
       onRoll: playRound
     });
     document.getElementById("again-btn").addEventListener("click", function () { showScreen("start"); buildStart(); });
+    document.getElementById("level-reset-btn").addEventListener("click", function () {
+      memory.levels = root.Levels.newLevels(lines);
+      buildStart();
+    });
   }
 
   init();

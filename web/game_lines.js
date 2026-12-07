@@ -388,6 +388,20 @@
   var NEDAN_POINT_MAX = 5;    // 値札の点・コインの数の上限
   var NEDAN_POINT_MIN = 1;
 
+  // ミニゲームの段（レベル1〜3）。星3つを取ったミニゲームは、次の遊びで1段むずかしくなる（星1〜2なら下がらない）
+  //   timeScale＝段ごとの時間の目安ののばし方（倍。むずかしくなっても「その段でじょうずにできたら星3」にするため）
+  //   freeMiss＝星を減らさないまちがいの回数（レベル3は1回まで）／pointBonus＝ねだんの点に足す数（レベル3は大きめ）
+  //   pointJitter＝ねだんの点に足す、0〜(この数−1) の乱数／shelfDecoys＝ならべるの棚に混ぜるにせの場所の数
+  var LEVELS = {
+    max: 3,
+    keys: ["shiire", "nedan", "narabe"],
+    timeScale: { shiire: [1, 1.3, 1.6], nedan: [1, 1.5, 1.75], narabe: [1, 1.15, 1.35] },
+    freeMiss: [0, 0, 1],
+    pointBonus: [0, 0, 1],
+    pointJitter: 2,
+    shelfDecoys: [0, 1, 2]
+  };
+
   // お店が豪華になる：星 LUX_STEP_ONE 以上で1つ・LUX_STEP_TWO 以上で2つ増える（しいれ＝かご／ねだん＝のぼり／ならべる＝ランプ）。星の合計が LUX_GOLD 個以上で屋根に金の星
   var LUX_STEP_ONE = 2;
   var LUX_STEP_TWO = 3;
@@ -413,7 +427,7 @@
     GAUGES: GAUGES, START_VALUE: START_VALUE, MIN_VALUE: MIN_VALUE, MAX_VALUE: MAX_VALUE, DICE_MAX: DICE_MAX, BOOST: BOOST,
     BOARD: BOARD, SQUARES: SQUARES, SHOPS: SHOPS, GOODS: GOODS, NAKAMA: NAKAMA, SECRETARY: SECRETARY, TEACHER: TEACHER,
     TOPICS: TOPICS, COMMON_TOPICS: COMMON_TOPICS, JIKEN: JIKEN, JIKEN_FIRST: JIKEN_FIRST, NAKAYOSHI: NAKAYOSHI, HELP: HELP,
-    GOAL_TOPIC: GOAL_TOPIC, HELP_TOPIC: HELP_TOPIC, SPECIAL_TOPICS: SPECIAL_TOPICS, FALLBACK_MATE: FALLBACK_MATE, REWARD: REWARD, ENDINGS: ENDINGS, RIVAL: RIVAL,
+    GOAL_TOPIC: GOAL_TOPIC, HELP_TOPIC: HELP_TOPIC, LEVELS: LEVELS, SPECIAL_TOPICS: SPECIAL_TOPICS, FALLBACK_MATE: FALLBACK_MATE, REWARD: REWARD, ENDINGS: ENDINGS, RIVAL: RIVAL,
     STAR_GAMES: STAR_GAMES, STAR_RULE: STAR_RULE, STAR_MAX: STAR_MAX, STAR_MIN: STAR_MIN, MISS_FEW_MAX: MISS_FEW_MAX,
     RETRY_MAX: RETRY_MAX, NEDAN_STALL_SEC: NEDAN_STALL_SEC, SHIIRE_COUNT: SHIIRE_COUNT,
     NEDAN_POINT_MAX: NEDAN_POINT_MAX, NEDAN_POINT_MIN: NEDAN_POINT_MIN,

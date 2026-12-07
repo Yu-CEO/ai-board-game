@@ -2,100 +2,12 @@
  * work_view.js：★マスの「おしごと」（しいれ・ねだん・ならべる）の画面。星のメーター・星の結果・もういちど（1回まで）。
  * 主な関数：playStarGame
  * 計算は mini_shiire.js・mini_nedan.js・mini_narabe.js・stars.js。時間は最初に触ったときから測る。
- * 使うファイル：app.js（Stars・MiniShiire・MiniNedan・MiniNarabe・ShopState・StarMeterView・UiParts を先に読み込む）
+ * 使うファイル：app.js（しいれは shiire_view.js。Stars・MiniShiire・MiniNedan・MiniNarabe・ShopState・StarMeterView・UiParts・ShiireView を先に読み込む）
  */
 (function (root) {
   "use strict";
 
-  /**
-   * いまの秒数。
-   * @returns {number}
-   */
-  function nowSeconds() { return performance.now() / 1000; }
-
-  /**
-   * 品物のボタンを作る。
-   * @param {Object} lines game_lines.js のデータ
-   * @param {string} good 品物のid
-   * @returns {HTMLElement}
-   */
-  function goodsButton(lines, good) {
-    var button = root.DomHelper.create("button", "goods-tile");
-    button.type = "button";
-    button.dataset.good = good;
-    button.innerHTML = root.Icons.goodsSvg(good);
-    button.appendChild(root.DomHelper.create("b", "", lines.GOODS[good].name));
-    return button;
-  }
-
-  /**
-   * 売り場に並べる品物の一覧（しいれ済みの物を先に、残りの品物をあとに）。
-   * @param {Object} lines game_lines.js のデータ
-   * @param {Object} shop あなたのお店
-   * @returns {string[]} 品物のid
-   */
-  function marketGoods(lines, shop) {
-    var rest = lines.SHOPS[shop.type].goods.filter(function (id) { return shop.goods.indexOf(id) < 0; });
-    return shop.goods.concat(rest);
-  }
-
-  /**
-   * しいれ：メモと同じ物をかごへ。
-   * @param {Object} lines game_lines.js のデータ
-   * @param {Object} shop あなたのお店
-   * @param {HTMLElement} host 表示場所
-   * @param {function(): number} rng 乱数
-   * @param {function(Object)} meterFor 挑戦に合わせてメーターを出す関数
-   * @returns {Promise<Object>} 終わった状態
-   */
-  function playShiire(lines, shop, host, rng, meterFor) {
-    var state = root.MiniShiire.newShiire(lines, shop.type, rng);
-    meterFor(state.attempt);
-    var memo = root.DomHelper.create("div", "memo");
-    memo.setAttribute("role", "img");
-    memo.setAttribute("aria-label", "メモ：" + state.memo.map(function (id) { return lines.GOODS[id].name; }).join("、"));
-    state.memo.forEach(function (good) {
-      var item = root.DomHelper.create("span", "memo-item");
-      item.dataset.good = good;
-      item.innerHTML = root.Icons.goodsSvg(good);
-      memo.appendChild(item);
-    });
-    var market = root.DomHelper.create("div", "market");
-    marketGoods(lines, shop).forEach(function (good) { market.appendChild(goodsButton(lines, good)); });
-    host.appendChild(root.UiParts.talkEl("t-shiire-memo"));
-    host.appendChild(root.UiParts.lineEl("n-shiire-memo"));
-    host.appendChild(memo);
-    host.appendChild(market);
-    return new Promise(function (resolve) {
-      market.addEventListener("click", function (event) {
-        var button = event.target.closest("button");
-        if (!button) { return; }
-        var result = root.MiniShiire.pressGood(state, button.dataset.good, nowSeconds());
-        if (result === "miss") {
-          host.appendChild(root.UiParts.lineEl("n-shiire-nope"));
-          root.Voice.play("n-shiire-nope");
-        }
-        markBasket(market, "in", state);
-        markBasket(memo, "got", state);
-        if (result === "done") {
-          root.ShopState.doShiire(shop, state.basket);
-          resolve(state);
-        }
-      });
-    });
-  }
-
-  /**
-   * かごに入っている品物に印（class）を付け、入っていないものから外す。
-   * @param {HTMLElement} container 品物が並ぶ要素
-   * @param {string} className 付ける class
-   * @param {Object} state しいれの状態
-   */
-  function markBasket(container, className, state) {
-    Array.prototype.forEach.call(container.children, function (item) {
-      item.classList.toggle(className, state.basket.indexOf(item.dataset.good) >= 0);
-    });
-  }
+  var nowSeconds = root.UiParts.nowSeconds;
 
   /**
    * ねだん：値札の点と同じ数のコインを置く。
@@ -104,10 +16,11 @@
    * @param {HTMLElement} host 表示場所
    * @param {function(): number} rng 乱数
    * @param {function(Object)} meterFor メーターを出す関数
+   * @param {number} level 段（2以上は3つの品物ぜんぶに値札が付く）
    * @returns {Promise<Object>} 終わった状態
    */
-  function playNedan(lines, shop, host, rng, meterFor) {
-    var state = root.MiniNedan.newNedan(lines, shop, rng);
+  function playNedan(lines, shop, host, rng, meterFor, level) {
+    var state = root.MiniNedan.newNedan(lines, shop, rng, level);
     meterFor(state.attempt);
     host.appendChild(root.UiParts.lineEl("n-nedan-card"));
     host.appendChild(root.UiParts.talkEl("t-nedan-card"));
@@ -188,20 +101,21 @@
    * @param {HTMLElement} host 表示場所
    * @param {function(): number} rng 乱数
    * @param {function(Object)} meterFor メーターを出す関数
+   * @param {number} level 段（2以上は、にせの場所が棚に混ざる）
    * @returns {Promise<Object>} 終わった状態
    */
-  function playNarabe(lines, shop, host, rng, meterFor) {
-    var state = root.MiniNarabe.newNarabe(shop, rng);
+  function playNarabe(lines, shop, host, rng, meterFor, level) {
+    var state = root.MiniNarabe.newNarabe(shop, rng, level, shelfSlots(lines, shop, level, rng));
     meterFor(state.attempt);
     var shelf = root.DomHelper.create("div", "shelf");
     var tray = root.DomHelper.create("div", "tray");
     var held = null;
-    shop.goods.forEach(function (good) {
-      var slot = goodsButton(lines, good);
+    state.slots.forEach(function (good) {
+      var slot = root.UiParts.goodsButton(lines, good);
       slot.className = "slot";
       shelf.appendChild(slot);
     });
-    state.order.forEach(function (good) { tray.appendChild(goodsButton(lines, good)); });
+    state.order.forEach(function (good) { tray.appendChild(root.UiParts.goodsButton(lines, good)); });
     var reset = root.DomHelper.create("button", "btn sub", "やりなおす");
     reset.type = "button";
     host.appendChild(root.UiParts.lineEl("n-narabe"));
@@ -238,10 +152,26 @@
     });
   }
 
+  /**
+   * ならべるの棚の場所（段が上がるとにせの場所が混ざる）。
+   * @param {Object} lines game_lines.js のデータ
+   * @param {Object} shop あなたのお店
+   * @param {number} level 段
+   * @param {function(): number} rng 乱数
+   * @returns {string[]} 棚の場所の形（品物id）
+   */
+  function shelfSlots(lines, shop, level, rng) {
+    var others = [];
+    Object.keys(lines.SHOPS).forEach(function (type) {
+      if (type !== shop.type) { others = others.concat(lines.SHOPS[type].goods); }
+    });
+    return root.Levels.narabeSlots(lines, shop.goods, lines.SHOPS[shop.type].goods, others, level, rng);
+  }
+
   // 終わったときの先生の一言
   var DONE_LINE = { shiire: "t-shiire-done", nedan: "t-nedan-ok", narabe: "t-narabe-done" };
 
-  var GAMES = { shiire: playShiire, nedan: playNedan, narabe: playNarabe };
+  var GAMES = { shiire: root.ShiireView.playShiire, nedan: playNedan, narabe: playNarabe };
 
   /**
    * 星のミニゲームを1つ行う（星の結果・もういちど1回まで）。
@@ -255,16 +185,19 @@
   async function playStarGame(lines, race, key, rng, redrawShop) {
     var player = race.players[0];
     var shop = player.shop;
+    var level = race.levels[key];
     var retry = true;
     var firstRound = true;
     while (retry) {
       var meter = null;
       var host = root.UiParts.showInEvent([]);
+      var head = root.LevelView.headEl(lines, key, level);
+      if (head) { host.appendChild(head); }
       if (key === "shiire" && firstRound) { host.appendChild(root.UiParts.lineEl("n-star-rule")); }
       var state = await GAMES[key](lines, shop, host, rng, function (attempt) {
         meter = root.StarMeterView.createMeter(lines, attempt, nowSeconds);
         host.insertBefore(meter.el, host.firstChild);
-      });
+      }, level);
       meter.stop();
       var before = root.Stars.luxuryCounts(lines, shop).total;
       var outcome = root.Stars.submitStars(lines, shop, state.attempt, nowSeconds());

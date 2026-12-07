@@ -8,6 +8,7 @@
   "use strict";
   var isNode = typeof module !== "undefined" && module.exports;
   var Stars = isNode ? require("./stars.js") : root.Stars;
+  var Levels = isNode ? require("./levels.js") : root.Levels;
 
   // 点の決め方：小さい物（大きさ1）は1か2、それ以外は2。大きい物はそれより多く（最大5）して「大きい物はコインが多い」を伝える
   var SMALL_SIZE = 1;
@@ -47,12 +48,41 @@
    * @param {Object} lines game_lines.js のデータ
    * @param {Object} shop お店
    * @param {function(): number} rng 乱数
+   * @param {number} [level] 段（省略はレベル1。2以上は3つの品物ぜんぶに値札が付く）
    * @returns {Object} 状態 { pair, targets, prices, ok, lastPress, attempt, done }
    */
-  function newNedan(lines, shop, rng) {
-    var pair = pickPair(lines, shop);
-    return { pair: pair, targets: makeTargets(lines, pair, rng), prices: {}, ok: {}, lastPress: {},
-      stallCounted: {}, attempt: Stars.newAttempt("nedan"), done: false };
+  function newNedan(lines, shop, rng, level) {
+    var stage = level || 1;
+    var pair = stage === 1 ? pickPair(lines, shop) : sortBySize(lines, shop.goods);
+    var targets = stage === 1 ? makeTargets(lines, pair, rng) : makeLevelTargets(lines, pair, stage, rng);
+    return { pair: pair, targets: targets, prices: {}, ok: {}, lastPress: {},
+      stallCounted: {}, attempt: Stars.newAttempt("nedan", stage), done: false };
+  }
+
+  /**
+   * 品物を小さい順に並べる。
+   * @param {Object} lines game_lines.js のデータ
+   * @param {string[]} goods 品物のid
+   * @returns {string[]}
+   */
+  function sortBySize(lines, goods) {
+    return goods.slice().sort(function (a, b) { return lines.GOODS[a].size - lines.GOODS[b].size; });
+  }
+
+  /**
+   * レベル2以上の値札の点（3つの品物ぜんぶ）。
+   * @param {Object} lines game_lines.js のデータ
+   * @param {string[]} pair 小さい順の品物
+   * @param {number} level 段
+   * @param {function(): number} rng 乱数
+   * @returns {Object} 品物id → 点
+   */
+  function makeLevelTargets(lines, pair, level, rng) {
+    var sizes = pair.map(function (id) { return lines.GOODS[id].size; });
+    var points = Levels.nedanTargets(lines, sizes, level, rng);
+    var targets = {};
+    pair.forEach(function (id, index) { targets[id] = points[index]; });
+    return targets;
   }
 
   /**

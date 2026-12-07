@@ -7,6 +7,8 @@
  */
 (function (root) {
   "use strict";
+  var isNode = typeof module !== "undefined" && module.exports;
+  var Levels = isNode ? require("./levels.js") : root.Levels;
 
   /**
    * 秒数とまちがいの数から星を決める。
@@ -14,10 +16,12 @@
    * @param {string} key ミニゲーム（shiire・nedan・narabe）
    * @param {number} seconds 最初に触ってからの秒数
    * @param {number} misses まちがいの数
+   * @param {number} [level] 段（省略はレベル1）。段が上がると時間をのばし、レベル3はまちがい1回まで減らさない
    * @returns {number} 星1〜3（例：しいれ 18秒・まちがい0 → 3、45秒・まちがい3 → 1）
    */
-  function starsOf(lines, key, seconds, misses) {
-    var rule = lines.STAR_RULE[key];
+  function starsOf(lines, key, seconds, misses, level) {
+    var rule = Levels.starRule(lines, key, level || 1);
+    misses = Math.max(0, misses - rule.free);
     var slowPenalty = 2;
     if (seconds <= rule.t1) { slowPenalty = 0; }
     else if (seconds <= rule.t2) { slowPenalty = 1; }
@@ -30,9 +34,10 @@
   /**
    * 1回ぶんの挑戦の記録を作る（まだ触っていない）。
    * @param {string} key ミニゲーム
+   * @param {number} [level] 段（省略はレベル1）
    * @returns {Object}
    */
-  function newAttempt(key) { return { key: key, startedAt: null, misses: 0 }; }
+  function newAttempt(key, level) { return { key: key, level: level || 1, startedAt: null, misses: 0 }; }
 
   /**
    * 触った（時間を測り始める）。2回目以降は何もしない。
@@ -62,7 +67,7 @@
    */
   function meterStars(lines, attempt, nowSeconds) {
     if (attempt.startedAt === null) { return lines.STAR_MAX; }
-    return starsOf(lines, attempt.key, nowSeconds - attempt.startedAt, attempt.misses);
+    return starsOf(lines, attempt.key, nowSeconds - attempt.startedAt, attempt.misses, attempt.level);
   }
 
   /**
@@ -76,11 +81,11 @@
   function submitStars(lines, shop, attempt, nowSeconds) {
     var key = attempt.key;
     var seconds = attempt.startedAt === null ? 0 : nowSeconds - attempt.startedAt;
-    var stars = starsOf(lines, key, seconds, attempt.misses);
+    var stars = starsOf(lines, key, seconds, attempt.misses, attempt.level);
     var previous = shop.stars[key] || 0;
     shop.tries[key] = (shop.tries[key] || 0) + 1;
     shop.stars[key] = Math.max(previous, stars);
-    return { stars: stars, best: shop.stars[key], improved: previous > 0 && stars > previous,
+    return { stars: stars, level: attempt.level, best: shop.stars[key], improved: previous > 0 && stars > previous,
       firstTry: shop.tries[key] === 1, canRetry: canRetry(lines, shop, key, stars) };
   }
 

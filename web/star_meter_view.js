@@ -41,6 +41,9 @@
     box.appendChild(root.UiParts.starsEl(outcome.stars, lines.STAR_MAX));
     var lineId = "n-star-" + outcome.stars;
     box.appendChild(root.UiParts.lineEl(lineId));
+    if (outcome.stars === lines.STAR_MAX) {
+      box.appendChild(root.UiParts.lineEl(outcome.level < lines.LEVELS.max ? "n-lv-next" : "n-lv-max"));
+    }
     if (outcome.improved) { box.appendChild(root.UiParts.lineEl("n-star-best")); }
     if (gotLuxury) { box.appendChild(root.UiParts.lineEl("n-star-lux")); }
     host.appendChild(box);

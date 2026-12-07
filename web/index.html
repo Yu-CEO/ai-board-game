@@ -23,12 +23,19 @@
     <div id="start-art" class="start-art"></div>
     <div id="line-start"></div>
     <p id="last-record" class="last-record" hidden></p>
+    <p id="start-levels" class="lv-row" hidden></p>
     <h2>どの おみせに する？</h2>
     <div id="shop-picker" class="picker" role="radiogroup" aria-label="おみせ"></div>
     <h2>となりの おみせは？</h2>
     <div id="level-picker" class="picker" role="radiogroup" aria-label="となりの おみせの つよさ"></div>
     <div id="rule-lines"></div>
     <button type="button" id="start-btn" class="btn main">はじめる</button>
+    <details id="grownup-start" class="grownup">
+      <summary>おとなの かたへ</summary>
+      <h3>レベルについて</h3>
+      <p>ほし3つを とった ミニゲームは、つぎの あそびで レベルが 1つ あがります（さいだい 3）。ほしが 1〜2つなら そのままで、さがりません。レベルは ページを あけているあいだだけ おぼえ、とじると レベル1に もどります。</p>
+      <button type="button" id="level-reset-btn" class="btn sub">レベル1で あそぶ</button>
+    </details>
   </section>
 
   <!-- すごろく -->
@@ -85,6 +92,7 @@
 <script src="say_lines.js"></script>
 <script src="gauge.js"></script>
 <script src="draw_topic.js"></script>
+<script src="levels.js"></script>
 <script src="shop_state.js"></script>
 <script src="race.js"></script>
 <script src="stars.js"></script>
@@ -109,6 +117,7 @@
 <script src="shop_svg.js"></script>
 <script src="face_view.js"></script>
 <script src="ui_parts.js"></script>
+<script src="level_view.js"></script>
 <script src="hud_view.js"></script>
 <script src="board3d_view.js"></script>
 <script src="dice3d_view.js"></script>
@@ -119,11 +128,13 @@
 <script src="curtain_view.js"></script>
 <script src="shop3d_view.js"></script>
 <script src="star_meter_view.js"></script>
+<script src="shiire_view.js"></script>
 <script src="work_view.js"></script>
 <script src="topic_view.js"></script>
 <script src="battle_view.js"></script>
 <script src="small_game_view.js"></script>
 <script src="rival_turn.js"></script>
+<script src="start_view.js"></script>
 <script src="ending_view.js"></script>
 <script src="share_image.js"></script>
 <script src="share_save.js"></script>

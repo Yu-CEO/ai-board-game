@@ -14,11 +14,13 @@
    * ならべるを始める。品物（しいれた物）の並び順を乱数で混ぜる。
    * @param {Object} shop お店（goods を使う）
    * @param {function(): number} rng 乱数
-   * @returns {Object} 状態 { goods, order, placed, attempt, done }
+   * @param {number} [level] 段（省略はレベル1）
+   * @param {string[]} [slots] 棚の場所の形（省略は品物と同じ。レベル2以上は Levels.narabeSlots の結果で、にせの場所が混ざる）
+   * @returns {Object} 状態 { goods, order, slots, placed, attempt, done }
    */
-  function newNarabe(shop, rng) {
-    return { goods: shop.goods.slice(), order: DrawTopic.shuffle(shop.goods, rng), placed: {},
-      attempt: Stars.newAttempt("narabe"), done: false };
+  function newNarabe(shop, rng, level, slots) {
+    return { goods: shop.goods.slice(), order: DrawTopic.shuffle(shop.goods, rng), slots: slots || shop.goods.slice(),
+      placed: {}, attempt: Stars.newAttempt("narabe", level || 1), done: false };
   }
 
   /**

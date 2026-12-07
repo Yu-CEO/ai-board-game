@@ -1,6 +1,6 @@
 /**
  * ui_parts.js：画面の小さな部品（声つきの1行・なかまの吹き出し・調子の増減・星の並び・「つぎへ」ボタン）。
- * 主な関数：lineEl・talkEl・changeEl・starsEl・waitForButton・eventHost・showInEvent
+ * 主な関数：nowSeconds・goodsButton・marketGoods・lineEl・talkEl・changeEl・starsEl・waitForButton・eventHost・showInEvent
  * 画面の文は say_lines.js の文をそのまま出す（声の文と同じ）。文字は textContent で入れるので、タグが混ざっても動かない。
  * 使うファイル：topic_view.js・work_view.js・small_game_view.js・ending_view.js・app.js
  */
@@ -93,6 +93,38 @@
   }
 
   /**
+   * いまの秒数。
+   * @returns {number}
+   */
+  function nowSeconds() { return performance.now() / 1000; }
+
+  /**
+   * 品物のボタンを作る。
+   * @param {Object} lines game_lines.js のデータ
+   * @param {string} good 品物のid
+   * @returns {HTMLElement}
+   */
+  function goodsButton(lines, good) {
+    var button = root.DomHelper.create("button", "goods-tile");
+    button.type = "button";
+    button.dataset.good = good;
+    button.innerHTML = root.Icons.goodsSvg(good);
+    button.appendChild(root.DomHelper.create("b", "", lines.GOODS[good].name));
+    return button;
+  }
+
+  /**
+   * 売り場に並べる品物の一覧（しいれ済みの物を先に、残りの品物をあとに）。
+   * @param {Object} lines game_lines.js のデータ
+   * @param {Object} shop あなたのお店
+   * @returns {string[]} 品物のid
+   */
+  function marketGoods(lines, shop) {
+    var rest = lines.SHOPS[shop.type].goods.filter(function (id) { return shop.goods.indexOf(id) < 0; });
+    return shop.goods.concat(rest);
+  }
+
+  /**
    * ボタンを置いて、押されるまで待つ（画面で目立つ主ボタンはいつも1つ）。
    * @param {HTMLElement} host 置く場所
    * @param {string} label 文字
@@ -126,6 +158,6 @@
     return host;
   }
 
-  root.UiParts = { lineEl: lineEl, talkEl: talkEl, changeEl: changeEl, starsEl: starsEl,
+  root.UiParts = { nowSeconds: nowSeconds, goodsButton: goodsButton, marketGoods: marketGoods, lineEl: lineEl, talkEl: talkEl, changeEl: changeEl, starsEl: starsEl,
     waitForButton: waitForButton, eventHost: eventHost, showInEvent: showInEvent };
 })(typeof window !== "undefined" ? window : globalThis);
