@@ -1,0 +1,78 @@
+# CI（自動チェックと自動公開）の設定：ai-board-game（ブラウザで動く・サーバーなし）
+# GitHubにコードを上げるたびに、次を自動で実行する。
+#   1. テスト（node --test）
+#   2. 公開前チェック（ci/confidential_check.py）
+#   3. 1と2が合格し、Web公開がオンのときだけ、GitHub Pages に公開する
+# Web公開をオンにする方法：Settings → Secrets and variables → Actions → Variables に DEPLOY_PAGES = true（公開を決めてから）
+# チェックする言葉：Settings → Secrets and variables → Actions → Secrets に CONFIDENTIAL_WORDS（1行に1語）
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # テスト（tests/ の自動テスト）。機密の言葉は Secrets から環境変数で受け取り、tests の中の照合にも使う（言葉はログに出ない）
+      - name: テスト
+        env:
+          CONFIDENTIAL_WORDS: ${{ secrets.CONFIDENTIAL_WORDS }}
+        run: node --test tests/
+
+      # 機密チェック：言葉のリストが空（Secrets の登録忘れ）なら失敗にする
+      - name: 機密チェック
+        env:
+          CONFIDENTIAL_WORDS: ${{ secrets.CONFIDENTIAL_WORDS }}
+        run: python ci/confidential_check.py --require-words
+
+  # ---------------------------------------------------------------
+  # ここから CD（自動公開）。チェック合格・main・DEPLOY_PAGES が true のときだけ動く
+  # 預ける（build）と公開する（deploy）を1つのジョブで続けると失敗することがある
+  # （actions/deploy-pages の既知の不具合 #451）ので、2つのジョブに分ける
+  # ---------------------------------------------------------------
+  build:
+    needs: check
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      # 公開するのは web/ の中身だけ（テスト・ドキュメントは公開しない）
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+
+  # build で預けたファイルを GitHub Pages に公開する
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

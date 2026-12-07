@@ -1,0 +1,40 @@
+/* stage3d.css：立体の舞台（CSSの3Dだけ。canvas・WebGL・外部ライブラリは使わない）。盤・コマ・サイコロ・幕・立体のお店・軽い表示・動きを減らす設定。動かすのは transform と opacity だけ。 */
+.board3d-wrap { position: relative; height: 330px; overflow: hidden; perspective: 760px; perspective-origin: 50% 20%; margin: 6px 0; border-radius: 18px; background: #e8f3d9; }
+.camera { position: absolute; left: 50%; top: 0; width: 360px; height: 780px; margin-left: -180px; transform-style: preserve-3d; transition: transform .4s ease-out; }
+.plane { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 70%; transform: rotateX(48deg) scale(.8); }
+.tile3d { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 14px; border: 3px solid var(--deep, var(--line)); background: var(--soft, #fff); color: var(--deep, var(--ink)); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; transition: transform .25s, opacity .25s; transform-style: preserve-3d; }
+.tile3d svg { width: 28px; height: 28px; } .tile3d b { font-size: 12px; line-height: 1.1; text-align: center; }
+.tile3d.stop { border-width: 5px; } .tile3d.stop::after { content: attr(data-mark); position: absolute; top: -2px; right: 2px; font-size: 14px; }
+.tile3d.rise { transform: translateZ(14px); box-shadow: 0 0 0 4px #fff3b0; }
+.token3d { position: absolute; width: 40px; height: 56px; margin: -52px 0 0 -20px; transform-style: preserve-3d; transition: left .3s linear, top .3s linear; }
+.token3d .piece { position: absolute; inset: 0; border-radius: 50% 50% 40% 40%; border: 3px solid #fff; transform: translateZ(10px) rotateX(-48deg); transform-origin: 50% 100%; }
+.token3d.side0 .piece { background: var(--main); } .token3d.side1 .piece { background: var(--t-topic); }
+.token3d .shadow { position: absolute; left: 4px; bottom: -6px; width: 32px; height: 12px; border-radius: 50%; background: rgba(0, 0, 0, .25); }
+.token3d.hop .piece { animation: hop .3s ease-out; }
+@keyframes hop { 50% { transform: translateZ(34px) rotateX(-48deg); } }
+.dice-host { display: flex; justify-content: center; margin: 6px 0; }
+.dice-scene { width: 64px; height: 64px; perspective: 400px; --half: 32px; }
+.dice-cube { position: relative; width: 64px; height: 64px; transform-style: preserve-3d; transition: transform 0s; }
+.dice-cube.rolling { transition: transform 1s cubic-bezier(.2, .8, .3, 1); animation: dice-jump 1s; }
+.dice-face { position: absolute; inset: 0; background: #fff; border: 3px solid var(--ink); border-radius: 12px; display: grid; place-items: center; color: var(--ink); backface-visibility: hidden; } .dice-face svg { width: 80%; height: 80%; }
+@keyframes dice-jump { 40% { translate: 0 -24px; } }
+.shop3d { height: 150px; perspective: 600px; display: grid; place-items: center; }
+.shop3d-scene { transform-style: preserve-3d; } .shop3d-sway { position: relative; transform-style: preserve-3d; transform: rotateX(8deg) rotateY(-10deg); animation: sway 5s ease-in-out infinite alternate; }
+.shop3d-front svg { width: 200px; height: auto; display: block; }
+.shop3d-floor { position: absolute; left: 6%; right: 6%; height: 14px; bottom: calc(100% - 4px + (var(--level) - 1) * 14px); background: var(--floor-color); border: 2px solid #fff; border-radius: 4px; }
+@keyframes sway { to { transform: rotateX(8deg) rotateY(10deg); } }
+.curtain { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; pointer-events: none; }
+.curtain.stop { --curtain: #2e7d32; } .curtain.goal { --curtain: #c0392b; }
+.curtain-half { position: absolute; top: 0; bottom: 0; width: 50%; background: var(--curtain); } .curtain-half.left { left: 0; animation: open-left 1.7s forwards; } .curtain-half.right { right: 0; animation: open-right 1.7s forwards; }
+.curtain-card { position: relative; background: #fff; border-radius: 20px; padding: 10px 20px; text-align: center; font-size: 22px; } .curtain-card svg { width: 48px; height: 48px; display: block; margin: 0 auto; }
+@keyframes open-left { 60% { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes open-right { 60% { transform: translateX(0); } to { transform: translateX(100%); } }
+.confetti { position: absolute; top: -20px; width: 10px; height: 14px; animation: fall 2.3s linear forwards; } @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+/* 軽い表示：コアが2つ以下・メモリ2GB以下の端末。建物の揺れを止める（紙ふぶきは数を3分の1にする） */
+.lite .shop3d-sway { animation: none; }
+/* 動きを減らす設定：立体の見た目はそのまま、跳ぶ・転がる・幕・紙ふぶき・揺れ・カメラの移動を止めて、結果だけ出す */
+@media (prefers-reduced-motion: reduce) {
+  .shop3d-sway, .token3d.hop .piece, .dice-cube.rolling, .curtain-half, .confetti { animation: none !important; }
+  .camera, .token3d, .tile3d, .dice-cube { transition: none !important; }
+  .curtain { display: none; }
+}

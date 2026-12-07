@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>おみせ すごろく</title>
+<meta name="description" content="サイコロで進みながら、小さな屋台を自分のお店に育てるすごろく。親子で約6分。登録なし・選んだ答えは送りません。お話は作り話です。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://yuceo.goatcounter.com; connect-src https://yuceo.goatcounter.com; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="stage3d.css">
+</head>
+<body>
+<header class="top">
+  <h1>おみせ すごろく</h1>
+  <button type="button" id="sound-btn" class="icon-btn" aria-pressed="false" aria-label="おとを だす">おと</button>
+</header>
+<noscript><p class="notice">このゲームは JavaScript をオンにすると あそべます。</p></noscript>
+<p id="load-error" class="notice" hidden>よみこめませんでした。ページを ひらきなおしてね</p>
+
+<main id="app">
+  <!-- はじめ -->
+  <section id="screen-start" class="screen">
+    <div id="start-art" class="start-art"></div>
+    <div id="line-start"></div>
+    <p id="last-record" class="last-record" hidden></p>
+    <h2>どの おみせに する？</h2>
+    <div id="shop-picker" class="picker" role="radiogroup" aria-label="おみせ"></div>
+    <h2>となりの おみせは？</h2>
+    <div id="level-picker" class="picker" role="radiogroup" aria-label="となりの おみせの つよさ"></div>
+    <div id="rule-lines"></div>
+    <button type="button" id="start-btn" class="btn main">はじめる</button>
+  </section>
+
+  <!-- すごろく -->
+  <section id="screen-play" class="screen" hidden>
+    <div id="shop3d" class="shop3d" role="img"></div>
+    <div id="gauges" class="gauges"></div>
+    <div id="board" class="board3d-wrap"></div>
+    <ol id="trip" class="trip" aria-label="たびの ちず"></ol>
+    <div id="event" class="event" hidden></div>
+    <div id="controls" class="controls">
+      <div id="dice" class="dice-host"></div>
+      <button type="button" id="roll-btn" class="btn main">サイコロを ふる</button>
+    </div>
+  </section>
+
+  <!-- おわり -->
+  <section id="screen-end" class="screen" hidden>
+    <div id="ending"></div>
+    <button type="button" id="again-btn" class="btn main">もう いっかい あそぶ</button>
+    <details id="grownup" class="grownup">
+      <summary>おとなの かたへ</summary>
+      <h3>このゲームで ふれること</h3>
+      <p>しいれ・ねだん・ならべる・せっきゃくの お店の しごとと、1〜5の数を、あそびの中で ためします。</p>
+      <h3>ほしの きまり</h3>
+      <p>「しいれ・ねだん・ならべる」は、はやく ただしく できるほど 星が ふえます（星は1〜3つ）。時間は、さいしょに さわってから はかります。その場の「もういちど」は1つの あそびで1回までで、よい方の星が のこります。ゴールでは、あつめた星の合計だけで となりの おみせと くらべます（サイコロの運・どっち？のメダルは入れません）。</p>
+      <h3>情報の あつかい</h3>
+      <p>ブラウザの保存領域（localStorage など）も Cookie も使いません。名前などの入力欄はありません。選んだ答えは、どこにも送りません。人数を数えるために、ページを開いたこと・さいごまで あそんだこと・「Xに投稿」を押したことの3つだけを、Cookie なしで数えます（数える先は GoatCounter という計測サービスです。手元で開いたとき・「トラッキングしない」設定のときは送りません）。「さっきの きろく」とシールちょうは、ページを開いているあいだだけ覚えます。</p>
+      <h3>声について</h3>
+      <p>声は AI の音声合成で作りました。あそんでいるあいだに AI は使っていません。声の ファイルが ない行は、ブラウザの読み上げで読みます。</p>
+      <h3>お話について</h3>
+      <p>お話は作り話です。AI役員はキャラクターで、お店のお金は「おもちゃの コイン」だけです。</p>
+      <h3>シェア</h3>
+      <p>画像と投稿文に入るのは、「おみせの シール（お店の絵・タイプ・お店の名前）」と「なかよしの なかま」だけです。</p>
+      <div class="share-row">
+        <button type="button" id="save-img" class="btn sub" aria-busy="false"><span id="save-label">画像を保存</span></button>
+        <button type="button" id="share-x" class="btn sub">Xに投稿</button>
+      </div>
+      <p id="share-err" class="notice" hidden>画像を作れませんでした。もう一度押してください。</p>
+      <p><a href="https://yu-ceo.github.io/" rel="noopener noreferrer" target="_blank">作った人の ページ</a></p>
+    </details>
+  </section>
+</main>
+
+<div id="curtain" class="curtain" hidden aria-live="polite"></div>
+<div id="sheet" class="sheet" hidden role="dialog" aria-label="画像を ほぞん">
+  <div class="sheet-body">
+    <p>画像を 長押しで 保存できます</p>
+    <div id="sheet-img"></div>
+    <button type="button" id="sheet-close" class="btn sub">とじる</button>
+  </div>
+</div>
+
+<script src="game_lines.js"></script>
+<script src="say_lines.js"></script>
+<script src="gauge.js"></script>
+<script src="draw_topic.js"></script>
+<script src="shop_state.js"></script>
+<script src="race.js"></script>
+<script src="stars.js"></script>
+<script src="rival.js"></script>
+<script src="battle.js"></script>
+<script src="pick_result.js"></script>
+<script src="mini_shiire.js"></script>
+<script src="mini_nedan.js"></script>
+<script src="mini_narabe.js"></script>
+<script src="mini_count.js"></script>
+<script src="mini_open.js"></script>
+<script src="play_record.js"></script>
+<script src="sticker_book.js"></script>
+<script src="lite_mode.js"></script>
+<script src="share_x.js"></script>
+<script src="count_plan.js"></script>
+<script src="count_send.js"></script>
+<script src="dom_helper.js"></script>
+<script src="icons.js"></script>
+<script src="voice.js"></script>
+<script src="sound.js"></script>
+<script src="shop_svg.js"></script>
+<script src="face_view.js"></script>
+<script src="ui_parts.js"></script>
+<script src="hud_view.js"></script>
+<script src="board3d_view.js"></script>
+<script src="dice3d_view.js"></script>
+<script src="curtain_view.js"></script>
+<script src="shop3d_view.js"></script>
+<script src="star_meter_view.js"></script>
+<script src="work_view.js"></script>
+<script src="topic_view.js"></script>
+<script src="battle_view.js"></script>
+<script src="small_game_view.js"></script>
+<script src="rival_turn.js"></script>
+<script src="ending_view.js"></script>
+<script src="share_image.js"></script>
+<script src="share_save.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
